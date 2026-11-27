@@ -326,6 +326,10 @@ BUNDLE_OK: set[frozenset] = {
         # cross-check is pairwise across every family sharing the hash
         ("Realtek Audio", "Intel GNA"),
         ("Realtek Audio", "Intel Chipset INF"),
+        # ...and HP's Realtek HDA softpaqs for AMD laptops (sp174866, Nov
+        # 2026) carry AMD's ACP audio co-processor INFs, the same bytes the
+        # AMD graphics packages ship under Packages/Drivers/Audio
+        ("Realtek Audio", "AMD Graphics"),
         ("Intel DTT", "Intel IPF"),
         # Dell's "Intel Software Integrated Package" builds that INF evidence
         # files under DTT (GWCH8 26.28.7.1) carry HidEventFilter.inf too

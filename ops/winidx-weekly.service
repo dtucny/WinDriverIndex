@@ -16,7 +16,7 @@ WorkingDirectory=%h/git/WinDriverIndex
 # local. A vendor failing (e.g. site redesign) stops the run before publish,
 # so the published index never goes stale-but-wrong silently.
 ExecStart=%h/.local/bin/uv run winidx crawl
-ExecStart=%h/.local/bin/uv run winidx fetch
+ExecStart=%h/.local/bin/uv run winidx fetch --newest-only
 ExecStart=%h/.local/bin/uv run winidx extract
 ExecStart=%h/.local/bin/uv run winidx assign
 ExecStart=%h/.local/bin/uv run winidx publish

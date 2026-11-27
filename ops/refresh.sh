@@ -4,7 +4,7 @@
 # goes stale-but-wrong silently.
 set -e
 uv run winidx crawl
-uv run winidx fetch
+uv run winidx fetch --newest-only   # full history is ~2 TB
 uv run winidx extract
 uv run winidx assign
 uv run winidx publish
