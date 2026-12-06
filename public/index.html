@@ -36,7 +36,7 @@
     font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;
     -webkit-font-smoothing:antialiased;}
   a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
-  .wrap{max-width:960px;margin:0 auto;padding:clamp(20px,4vw,44px) clamp(16px,4vw,32px) 64px}
+  .wrap{max-width:1400px;margin:0 auto;padding:clamp(20px,4vw,44px) clamp(16px,4vw,32px) 64px}
   header .top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
   h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:0;letter-spacing:-.02em}
   h1 .dot{color:var(--accent)}
@@ -47,6 +47,7 @@
   #chsel{font:inherit;font-size:.8rem;font-weight:400;margin-left:10px;vertical-align:middle;max-width:100%;
     padding:4px 8px;border-radius:8px;border:1px solid var(--ring);background:var(--surface);color:var(--ink)}
   h2 + .note{color:var(--ink2);margin:.1rem 0 1.1rem;max-width:64ch}
+  p.note,.foot{max-width:80ch}   /* prose stays readable when the page is wide */
   section{margin-top:.5rem}
   .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:1.4rem}
   .tile{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
