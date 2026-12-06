@@ -37,6 +37,10 @@ published data schema is versioned separately (see `schema_version` in every
   once; a single hang at Gigabyte's API ended a whole refresh.
 - HP's Realtek audio softpaqs for AMD laptops carry AMD's ACP INFs, which
   tripped the INF cross-check against AMD Graphics.
+- Lenovo's pcsupport began refusing the crawler's own User-Agent on the MSE
+  product trees (403), which silently enumerated no Legion/LOQ machines.
+  Those requests use the browser-header client, and a failed tree now stops
+  the crawl.
 
 ## [0.10.0] — 2026-11-02
 

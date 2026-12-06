@@ -69,3 +69,12 @@ systemctl daemon-reload
 systemctl enable --now winidx-weekly.timer
 journalctl -u winidx-weekly.service        # the run's output
 ```
+
+If the payload store is a network mount, add a drop-in so the run waits for
+it; otherwise Docker creates an empty local directory under the mountpoint:
+
+```sh
+mkdir -p /etc/systemd/system/winidx-weekly.service.d
+printf '[Unit]\nRequiresMountsFor=/mnt/nas/winidx-payloads\n' \
+  > /etc/systemd/system/winidx-weekly.service.d/mount.conf
+```

@@ -33,6 +33,7 @@ ThinkStation); no chipset/socket. Artefact identity is the Lenovo package id.
 
 from __future__ import annotations
 
+import json
 import re
 import sqlite3
 
@@ -186,13 +187,16 @@ def crawl(conn: sqlite3.Connection, client, run_date: str,
         models = models[:limit]
     DESC_DIR.mkdir(parents=True, exist_ok=True)
 
-    legion = _legion_models(client, log)
+    # pcsupport refuses the crawler's own User-Agent (403 on the MSE trees
+    # since Dec 2026, as on the drivers API before), so everything on that
+    # host goes through the browser-header client.
+    from ..http import PoliteClient
+    psup = PoliteClient(VENDOR, run_date, browser_headers=True)
+    legion = _legion_models(psup, log)
     if limit:
         legion = legion[:limit]
 
-    paths = _psup_paths(client)
-    from ..http import PoliteClient
-    psup = PoliteClient(VENDOR, run_date, browser_headers=True)
+    paths = _psup_paths(psup)
     psup_warm = [False]
 
     def enrich(board_id, mt):
@@ -288,13 +292,10 @@ def _legion_models(client, log) -> list[tuple[str, str, str]]:
     out, seen = [], set()
     for tree, ptype in (("laptops-and-netbooks", "laptop"),
                         ("desktops-and-all-in-ones", "desktop")):
-        try:
-            import json as _json
-            data = _json.loads(client.get(
-                MSE.format(tree=tree), snapshot=f"mse_{tree}.json").content)
-        except Exception as exc:
-            log(f"  lenovo: MSE tree {tree} failed: {str(exc)[:60]}")
-            continue
+        # A failed tree must stop the crawl: carrying on enumerates no
+        # Legion/LOQ machines and publishes them as stale.
+        data = json.loads(client.get(
+            MSE.format(tree=tree), snapshot=f"mse_{tree}.json").content)
         for item in data:
             parts = item.get("Id", "").split("/")
             if len(parts) < 4 or not any(k in parts[1].upper() or k in parts[2].upper()
