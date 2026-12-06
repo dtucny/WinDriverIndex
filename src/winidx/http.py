@@ -20,6 +20,8 @@ from curl_cffi import requests
 
 from . import config
 
+TIMEOUT_BACKOFF = (3, 30, 120)   # seconds between retries of a timed-out GET
+
 
 class PoliteClient:
     def __init__(self, vendor: str, run_date: str, *, browser_headers: bool = False,
@@ -57,14 +59,18 @@ class PoliteClient:
             resp = _CachedResponse(path)
             return resp
         self._throttle(url)
-        try:
-            resp = self._session.get(url, timeout=timeout or config.REQUEST_TIMEOUT,
-                                     **kwargs)
-        except requests.exceptions.Timeout:
-            # one retry on a transient hang before letting the caller decide
-            time.sleep(3)
-            resp = self._session.get(url, timeout=timeout or config.REQUEST_TIMEOUT,
-                                     **kwargs)
+        # A hang is usually transient (Gigabyte's API sat silent for two
+        # minutes on 2026-12-06, then answered); an unattended run shouldn't
+        # die on one. Back off a few times before letting the caller decide.
+        for wait in (*TIMEOUT_BACKOFF, None):
+            try:
+                resp = self._session.get(url, timeout=timeout or config.REQUEST_TIMEOUT,
+                                         **kwargs)
+                break
+            except requests.exceptions.Timeout:
+                if wait is None:
+                    raise
+                time.sleep(wait)
         resp.raise_for_status()
         if path:
             path.parent.mkdir(parents=True, exist_ok=True)

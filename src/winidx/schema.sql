@@ -156,6 +156,15 @@ CREATE TABLE IF NOT EXISTS payload_quarantine (
     quarantined     TEXT NOT NULL    -- ISO date of the failed extraction
 );
 
+-- Payloads that unpacked to nothing indexable (firmware, apps, formats 7-Zip
+-- can't open). Recorded so extract doesn't reopen them every run and so a
+-- pruned store doesn't fetch them again; `winidx extract --retry-empty`
+-- clears the table after an extraction fix.
+CREATE TABLE IF NOT EXISTS payload_empty (
+    payload_sha256  TEXT PRIMARY KEY,
+    extracted       TEXT NOT NULL    -- ISO date of the extraction
+);
+
 CREATE INDEX IF NOT EXISTS idx_payload_file_hash ON payload_file (file_sha256);
 CREATE INDEX IF NOT EXISTS idx_inf_hash ON inf (inf_sha256);
 

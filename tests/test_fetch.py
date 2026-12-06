@@ -37,3 +37,32 @@ def test_prune_drops_old_extracted_payloads_and_fetch_still_skips_them(tmp_path,
     assert paths["new"].exists() and paths["raw"].exists()   # grace / not yet extracted
     sha_old = paths["old"].name.split(".")[0]
     assert fetch._already_stored(conn, {"sha256": sha_old, "md5": None})
+
+
+def test_client_retries_timeouts_before_giving_up(tmp_path, monkeypatch):
+    import pytest
+    from curl_cffi import requests
+    from winidx import http
+    monkeypatch.setattr(config, "RAW_DIR", tmp_path)
+    monkeypatch.setattr(http, "TIMEOUT_BACKOFF", (0, 0))
+    client = http.PoliteClient("x", "2026-12-06", min_interval=0)
+
+    class Ok:
+        content = b"ok"
+        def raise_for_status(self): pass
+    calls = []
+    def flaky(url, **kw):
+        calls.append(url)
+        if len(calls) < 3:
+            raise requests.exceptions.Timeout("hang")
+        return Ok()
+    monkeypatch.setattr(client._session, "get", flaky)
+    assert client.get("https://h/a").content == b"ok" and len(calls) == 3
+
+    def dead(url, **kw):
+        calls.append(url)
+        raise requests.exceptions.Timeout("hang")
+    monkeypatch.setattr(client._session, "get", dead)
+    with pytest.raises(requests.exceptions.Timeout):
+        client.get("https://h/b")
+    assert len(calls) == 6      # the first try plus one per backoff step

@@ -17,6 +17,26 @@ published data schema is versioned separately (see `schema_version` in every
 - `winidx prune --keep-days N` deletes extracted payloads past a grace
   period. Fetch now treats an extracted payload as held, so a pruned store
   doesn't trigger downloads again.
+- `winidx extract --retry-empty` re-attempts payloads that unpacked to
+  nothing indexable.
+
+### Changed
+
+- The landing page widens to 1400px and the per-machine page to 1200px;
+  prose keeps a readable line length.
+- The Docker refresh installs as a system unit under `/opt/WinDriverIndex`,
+  and `WINIDX_NETWORK=host` covers hosts whose Docker bridge has no route out.
+
+### Fixed
+
+- The refresh script and systemd unit fetch `--newest-only`; plain `fetch`
+  queued every historical driver version (~2.2 TB).
+- Payloads that unpack to nothing indexable are recorded (`payload_empty`).
+  Extract reopened them on every run, and a pruned store fetched them again.
+- A timed-out request is retried with backoff (3 s, 30 s, 2 min) instead of
+  once; a single hang at Gigabyte's API ended a whole refresh.
+- HP's Realtek audio softpaqs for AMD laptops carry AMD's ACP INFs, which
+  tripped the INF cross-check against AMD Graphics.
 
 ## [0.10.0] — 2026-11-02
 

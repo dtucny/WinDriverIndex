@@ -27,15 +27,21 @@ handles fine. Mount the share on the host, then point compose at it.
 
 ## Host setup
 
+The checkout lives at `/opt/WinDriverIndex`, owned by the user the container
+runs as (`WINIDX_UID`, default 1000); root only runs `docker compose`.
+
 ```sh
-git clone https://github.com/dtucny/WinDriverIndex.git ~/git/WinDriverIndex
-cd ~/git/WinDriverIndex
+install -d -o 1000 -g 1000 /opt/WinDriverIndex
+sudo -u '#1000' git clone https://github.com/dtucny/WinDriverIndex.git /opt/WinDriverIndex
+cd /opt/WinDriverIndex
 cat > .env <<'END'                # read by compose; gitignored
 WINIDX_PAYLOADS=/mnt/nas/winidx-payloads
+WINIDX_ENV_FILE=/etc/winidx/r2.env
+# WINIDX_NETWORK=host            # if Docker's bridge has no route out (ip-masq off)
 # WINIDX_KEEP_DAYS=30            # default; empty keeps every payload
 # WINIDX_UID=1000                # must own the checkout and data/
 END
-install -m600 /dev/null ~/.config/winidx/r2.env   # then fill in R2_* (see README)
+install -D -m600 /dev/null /etc/winidx/r2.env   # then fill in R2_* (see README)
 docker compose build
 ```
 
@@ -55,12 +61,11 @@ docker compose run --rm winidx                         # full refresh + deploy
 docker compose run --rm winidx uv run winidx status    # any single command
 ```
 
-Weekly, as a user unit (the user must be in the `docker` group):
+Weekly, as a system unit:
 
 ```sh
-mkdir -p ~/.config/systemd/user
-cp ops/docker/winidx-weekly.service ops/winidx-weekly.timer ~/.config/systemd/user/
-systemctl --user daemon-reload
-systemctl --user enable --now winidx-weekly.timer
-loginctl enable-linger $USER
+cp ops/docker/winidx-weekly.service ops/winidx-weekly.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now winidx-weekly.timer
+journalctl -u winidx-weekly.service        # the run's output
 ```

@@ -42,11 +42,14 @@ _HWID = re.compile(
 
 
 def run(conn: sqlite3.Connection, *, limit: int | None = None,
-        retry_quarantined: bool = False, log=print) -> dict:
+        retry_quarantined: bool = False, retry_empty: bool = False,
+        log=print) -> dict:
     (config.DATA_DIR / "tmp").mkdir(parents=True, exist_ok=True)
     if retry_quarantined:
         conn.execute("DELETE FROM payload_quarantine")
-    done = {r[0] for r in conn.execute("SELECT DISTINCT payload_sha256 FROM payload_file")}
+    if retry_empty:
+        conn.execute("DELETE FROM payload_empty")
+    done = extracted(conn)
     quarantined = {r[0] for r in conn.execute("SELECT payload_sha256 FROM payload_quarantine")}
     todo = [r[0] for r in conn.execute(
         "SELECT DISTINCT sha256 FROM artefact"
@@ -78,6 +81,10 @@ def run(conn: sqlite3.Connection, *, limit: int | None = None,
         with conn:
             conn.execute("DELETE FROM payload_file WHERE payload_sha256 = ?", (sha,))
             conn.execute("DELETE FROM inf WHERE payload_sha256 = ?", (sha,))
+            conn.execute("DELETE FROM payload_empty WHERE payload_sha256 = ?", (sha,))
+            if not files:
+                conn.execute("INSERT INTO payload_empty VALUES (?, ?)",
+                             (sha, dt.date.today().isoformat()))
             for f in files:
                 conn.execute(
                     "INSERT OR REPLACE INTO payload_file VALUES (?, ?, ?, ?)",
@@ -107,6 +114,13 @@ def run(conn: sqlite3.Connection, *, limit: int | None = None,
              "failed": n_fail if systemic else 0}
     log(f"extract: {stats}")
     return stats
+
+
+def extracted(conn: sqlite3.Connection) -> set[str]:
+    """Payloads extract has been through, including those that held nothing."""
+    return {r[0] for r in conn.execute(
+        "SELECT payload_sha256 FROM payload_file"
+        " UNION SELECT payload_sha256 FROM payload_empty")}
 
 
 def _extract_and_index(sha: str, archive: Path) -> list[dict]:

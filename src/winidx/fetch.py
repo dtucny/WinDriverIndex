@@ -167,7 +167,8 @@ def _already_stored(conn, row) -> bool:
 def _held(conn, sha: str) -> bool:
     """In the store, or already extracted (the store may have been pruned)."""
     return stored_payload(sha) is not None or conn.execute(
-        "SELECT 1 FROM payload_file WHERE payload_sha256 = ? LIMIT 1",
+        "SELECT 1 FROM payload_file WHERE payload_sha256 = ?1"
+        " UNION ALL SELECT 1 FROM payload_empty WHERE payload_sha256 = ?1 LIMIT 1",
         (sha,)).fetchone() is not None
 
 
@@ -177,7 +178,8 @@ def prune(conn: sqlite3.Connection, keep_days: int, *, dry_run: bool = False,
     Unextracted and quarantined payloads stay, so extract can still reach
     them; the grace period lets a recent extract fix re-read new payloads
     (older ones are fetched again if their rows are cleared)."""
-    done = {r[0] for r in conn.execute("SELECT DISTINCT payload_sha256 FROM payload_file")}
+    from .extract import extracted
+    done = extracted(conn)
     cutoff = time.time() - keep_days * 86400
     n = size = 0
     for path in config.PAYLOAD_DIR.glob("*/*"):

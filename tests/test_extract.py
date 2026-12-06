@@ -133,3 +133,27 @@ def test_zip_behind_a_pe_stub(tmp_path, monkeypatch):
     recs = _extract_and_index("ab" * 32, exe)
     assert [r["path"] for r in recs if "meta" in r] == [
         "drivers/production/Windows10-x64/CyUcmClient.inf"]
+
+
+def test_payload_with_nothing_indexable_is_done_and_held(tmp_path, monkeypatch):
+    # A payload that unpacks to no INF/SYS left no row anywhere: extract
+    # reopened it every run, and a pruned store fetched it again.
+    import os
+    import time
+    import zipfile
+    from winidx import extract, fetch
+    conn = _fixture_db(tmp_path, monkeypatch)
+    sha = "e" * 64
+    zpath = tmp_path / "app.zip"
+    with zipfile.ZipFile(zpath, "w") as z:
+        z.writestr("setup/readme.txt", "an app, no driver")
+    _add_payload(conn, sha, zpath.read_bytes())
+
+    assert extract.run(conn, log=lambda *_: None)["extracted"] == 1
+    assert extract.run(conn, log=lambda *_: None)["extracted"] == 0
+    old = time.time() - 40 * 86400
+    os.utime(fetch.stored_payload(sha), (old, old))
+    assert fetch.prune(conn, 30, log=lambda *_: None)["pruned"] == 1
+    assert fetch._already_stored(conn, {"sha256": sha, "md5": None})
+    assert extract.run(conn, retry_empty=True, log=lambda *_: None)["extracted"] == 0  # pruned
+    assert not fetch._already_stored(conn, {"sha256": sha, "md5": None})

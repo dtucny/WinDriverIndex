@@ -7,6 +7,7 @@ services:
       dockerfile: ops/docker/Dockerfile
       args:
         UID: ${WINIDX_UID:-1000}
+      network: ${WINIDX_NETWORK:-default}
     image: winidx
     volumes:
       - .:/app
@@ -18,4 +19,7 @@ services:
         required: false
     environment:
       WINIDX_KEEP_DAYS: ${WINIDX_KEEP_DAYS-30}
+      PYTHONUNBUFFERED: "1"   # stage output reaches the journal as it happens
     shm_size: 1gb   # Firefox (Camoufox, ASRock)
+    # "host" where Docker's bridge has no route out (e.g. ip-masq disabled)
+    network_mode: ${WINIDX_NETWORK:-bridge}

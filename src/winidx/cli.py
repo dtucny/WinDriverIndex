@@ -123,8 +123,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--limit", type=int, help="extract at most N payloads")
     p.add_argument("--retry-quarantined", action="store_true",
                    help="re-attempt payloads parked as corrupt by earlier runs")
+    p.add_argument("--retry-empty", action="store_true",
+                   help="re-attempt payloads that unpacked to nothing indexable")
     p.set_defaults(func=lambda a: _int_stats(extract.run(
-        db.connect(), limit=a.limit, retry_quarantined=a.retry_quarantined)))
+        db.connect(), limit=a.limit, retry_quarantined=a.retry_quarantined,
+        retry_empty=a.retry_empty)))
 
     p = sub.add_parser("assign", help="family assignment via rules + INF cross-check (§6)")
     p.set_defaults(func=lambda a: _int_stats(families.run(db.connect())))

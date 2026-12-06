@@ -1,9 +1,13 @@
 # Weekly refresh in the container; pairs with ops/winidx-weekly.timer.
+# A system unit (root runs docker; the container itself runs as WINIDX_UID).
 # Install: see ops/docker/README.md.
 [Unit]
 Description=WinDriverIndex weekly crawl and publish (Docker)
+After=docker.service network-online.target remote-fs.target
+Wants=network-online.target
+Requires=docker.service
 
 [Service]
 Type=oneshot
-WorkingDirectory=%h/git/WinDriverIndex
+WorkingDirectory=/opt/WinDriverIndex
 ExecStart=/usr/bin/docker compose run --rm winidx
