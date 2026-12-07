@@ -19,11 +19,17 @@ published data schema is versioned separately (see `schema_version` in every
   doesn't trigger downloads again.
 - `winidx extract --retry-empty` re-attempts payloads that unpacked to
   nothing indexable.
+- Community files: contributing guide, security policy, code of conduct,
+  accessibility statement, issue forms and a pull request template.
+- Dependabot watches the refresh image's base, uv and rclone images.
 
 ### Changed
 
 - The landing page widens to 1400px and the per-machine page to 1200px;
   prose keeps a readable line length.
+- Dependencies: curl-cffi 0.17.0, camoufox 0.5.9, pytest 9.2.0 and the
+  transitive set; uv 0.13.13 in the refresh image. camoufox now has a floor
+  of 0.5.8, because a playwright bump past its cap resolved back to 0.4.11.
 - The Docker refresh installs as a system unit under `/opt/WinDriverIndex`,
   and `WINIDX_NETWORK=host` covers hosts whose Docker bridge has no route out.
 

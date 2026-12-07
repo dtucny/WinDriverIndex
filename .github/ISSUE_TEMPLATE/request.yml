@@ -1,0 +1,21 @@
+name: Request
+description: New data, a new field, a new vendor, or a change to how the index works.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you are trying to do
+      description: The task that the index does not support today. A client that reads the JSON is a good example to describe.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help
+      description: The field, file or behaviour you have in mind, if you have one.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Example
+      description: A machine, hardware ID or vendor page that shows the gap.

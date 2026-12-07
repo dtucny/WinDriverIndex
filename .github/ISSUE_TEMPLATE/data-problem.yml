@@ -1,0 +1,39 @@
+name: Data problem
+description: Something in the published index is wrong, missing or out of date.
+labels: ["bug"]
+body:
+  - type: input
+    id: machine
+    attributes:
+      label: Machine or board
+      description: Vendor and model, as the vendor names it.
+      placeholder: MSI MAG B650 TOMAHAWK WIFI
+    validations:
+      required: true
+  - type: textarea
+    id: hwids
+    attributes:
+      label: Hardware IDs
+      description: The hardware IDs involved, one per line.
+      placeholder: PCI\VEN_10EC&DEV_8125&SUBSYS_7D751462
+      render: text
+  - type: textarea
+    id: says
+    attributes:
+      label: What the index says
+      description: The URL of the by-hwid, by-family or by-board file, or the infs.json row, and the value that looks wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: The right value and where it comes from - the vendor's download page, or the INF name and DriverVer of the driver you have installed.
+    validations:
+      required: true
+  - type: input
+    id: snapshot
+    attributes:
+      label: Index snapshot
+      description: The "generated" timestamp of the file you read, if you have it.
+      placeholder: "2026-12-06T10:02:35+00:00"
