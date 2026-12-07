@@ -735,3 +735,18 @@ Bluetooth water from 2023-06). Water age per family is the direct test of
 - "Any family updated" is too generous a span: shared platform packages
   (AMD chipset on every AM4 board) keep ~80–100% of boards "updated"; the
   per-family median is the measure published.
+
+
+## 2026-12-07 — dependency ceilings: playwright and Python 3.15
+
+- camoufox 0.5.8 and 0.5.9 require `playwright<1.63`. Dependabot's bump to
+  playwright 1.65 resolved by falling back to camoufox 0.4.11 (the last
+  release without the cap, and the one with the setDefaultViewport
+  breakage). `pyproject.toml` now floors camoufox at 0.5.8 and Dependabot
+  ignores playwright 1.63+.
+- Python 3.15 breaks the ASRock crawl. `fpgen` (camoufox's fingerprint
+  generator) decodes its lookup tables with `base64.b85decode`, and 3.15
+  raises `binascii.Error: Incomplete Base85 group` on data 3.14 accepted, so
+  `Camoufox.__enter__` fails before the browser starts. Everything else
+  (tests, the other seven crawlers) passes on 3.15.2. Stay on 3.14 until
+  fpgen is fixed; Dependabot ignores Python minor bumps for the image.

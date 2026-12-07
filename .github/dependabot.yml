@@ -12,6 +12,12 @@ updates:
     labels: ["dependencies"]
     commit-message:
       prefix: "deps"
+    ignore:
+      # camoufox (0.5.9) requires playwright<1.63, and pyproject.toml floors
+      # camoufox at 0.5.8, so a newer playwright cannot resolve and the
+      # update job fails. Lift this when camoufox raises its cap.
+      - dependency-name: "playwright"
+        versions: [">=1.63"]
     groups:
       # camoufox drives playwright, and playwright protocol changes have
       # broken camoufox before (setDefaultViewport on py3.14). Update them
@@ -34,3 +40,10 @@ updates:
     labels: ["dependencies"]
     commit-message:
       prefix: "deps"
+    ignore:
+      # A new Python minor is a migration, not a bump: .python-version and
+      # every compiled dependency move with it. 3.15 is blocked by fpgen
+      # (camoufox's fingerprint generator), whose Base85 data 3.15's
+      # stricter b85decode rejects, so the browser never launches.
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
