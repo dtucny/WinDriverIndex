@@ -18,7 +18,7 @@ RUN apt-get update \
  && mkdir -p /out/lib && install -m755 /tmp/build/innoextract /out/ \
  && ldd /out/innoextract | grep -o '/[^ ]*libboost[^ ]*' | xargs -I{} cp {} /out/lib/
 
-FROM python:3.14-slim-trixie
+FROM python:3.15-slim-trixie
 
 ARG UID=1000
 ARG SEVENZIP=2606
