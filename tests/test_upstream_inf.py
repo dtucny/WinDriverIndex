@@ -84,6 +84,7 @@ def test_catalog_throttle_retries_and_never_returns_refusal(monkeypatch, tmp_pat
 
 
 def test_silicon_installer_link_follows_listed_version():
+    from urllib.parse import urlsplit
     from winidx.vendors.silicon import DOWNLOADS, download_link
     amd = ('<a href="https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-'
            '26.10.1-win11-a.exe">x</a> <a href="https://drivers.amd.com/drivers/installer/'
@@ -95,7 +96,7 @@ def test_silicon_installer_link_follows_listed_version():
     assert download_link(b, amd, "26.10.2") is None and page_b
     nv = '{"Version" : "621.01", "DownloadURL" : "https://us.download.nvidia.com/Windows/621.01/621.01-desktop-win10-win11-64bit-international-dch-whql.exe"}'
     ((_, pat),) = DOWNLOADS["NVIDIA Graphics"]
-    assert download_link(pat, nv, "621.01").startswith("https://us.download")
+    assert urlsplit(download_link(pat, nv, "621.01")).hostname == "us.download.nvidia.com"
     assert download_link(pat, nv, "616.92") is None
 
 

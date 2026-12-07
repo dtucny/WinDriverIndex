@@ -22,7 +22,7 @@ FROM python:3.14-slim-trixie
 
 ARG UID=1000
 ARG SEVENZIP=2606
-COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /bin/
 COPY --from=rclone/rclone:1.76.0 /usr/local/bin/rclone /usr/local/bin/rclone
 COPY --from=innoextract /out/innoextract /usr/local/bin/innoextract
 COPY --from=innoextract /out/lib/ /usr/local/lib/

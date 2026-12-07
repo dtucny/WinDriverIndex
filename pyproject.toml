@@ -5,7 +5,10 @@ description = "Motherboard driver index: crawl vendor support sites, dedup artef
 license = "MIT"
 requires-python = ">=3.14"
 dependencies = [
-    "camoufox>=0.4.11",
+    # camoufox caps playwright (<1.63 as of 0.5.9). The floor stops a
+    # playwright bump from resolving back to 0.4.x, whose browser build
+    # breaks on setDefaultViewport.
+    "camoufox>=0.5.8",
     "curl-cffi>=0.13",
     "playwright>=1.62.0",
     "selectolax>=1.0",

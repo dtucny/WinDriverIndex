@@ -24,3 +24,13 @@ updates:
         patterns: ["*"]
         exclude-patterns: ["camoufox", "playwright"]
         update-types: ["minor", "patch"]
+  # The refresh image's base and the uv/rclone images it copies from.
+  # 7-Zip and innoextract are pinned by ARG in the Dockerfile; bump by hand.
+  - package-ecosystem: "docker"
+    directory: "/ops/docker"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels: ["dependencies"]
+    commit-message:
+      prefix: "deps"

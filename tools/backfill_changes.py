@@ -10,7 +10,7 @@ Writes public/v1/changes.json; the next `winidx publish` carries it on.
 import json
 import sys
 
-import httpx
+from curl_cffi import requests
 
 from winidx import config, db, publish
 
@@ -18,7 +18,7 @@ BASE = "https://windriverindex.tucny.com/v1"
 
 
 def snapshot(date: str, name: str) -> dict:
-    r = httpx.get(f"{BASE}/{date}/{name}", timeout=120)
+    r = requests.get(f"{BASE}/{date}/{name}", timeout=120)
     r.raise_for_status()
     return r.json()
 
