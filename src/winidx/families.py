@@ -310,6 +310,9 @@ BUNDLE_OK: set[frozenset] = {
         # SST/GNA companion) INFs the retail packages ship
         ("Laptop OEM Audio", "Realtek Audio"),
         ("Laptop OEM Audio", "Intel GNA"),
+        # ...and that gna.inf is byte-identical to the chipset INF utility's
+        # copy (Dell CYHJH 6.2.55, Dec 2026); the check is pairwise
+        ("Laptop OEM Audio", "Intel Chipset INF"),
         # AMD graphics preinstall bundles carry the RAID bottom drivers,
         # and chipset installers bundle GPU INFs (allowed() strips the
         # ' (preinstall)' suffix before matching, so plain names suffice)
