@@ -237,3 +237,15 @@ def test_support_spans_from_oldest_bios(tmp_path, monkeypatch):
     assert g["median_bios_span_days"] == 1461 and g["driver_span_under_1y_pct"] == 100
     assert g["bios_outlived_drivers_1y_pct"] == 100   # BIOS went on 2 years past the last driver
     assert sup["hp"] == {"boards": 0, "of": 1}
+
+
+def test_board_revision_stays_text():
+    # 'revision' went out as a list once and broke clients that declare it a
+    # string; the list form lives in 'revisions'
+    from winidx.publish import _set_revision
+    b = {"name": "B650 EAGLE AX (rev. 1.0/1.1)"}
+    _set_revision(b)
+    assert b["revision"] == "1.0/1.1" and b["revisions"] == ["1.0", "1.1"]
+    b = {"name": "MAG B550 TOMAHAWK"}
+    _set_revision(b)
+    assert b["revision"] is None and b["revisions"] is None

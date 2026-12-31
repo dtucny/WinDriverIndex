@@ -62,8 +62,9 @@ def run(conn: sqlite3.Connection, *, log=print) -> dict:
     smbios = _smbios(conn)
     pci = _pci(conn, boards)
     for b in boards:
-        # per-revision listings (Gigabyte, some MSI) carry it only in the name
-        b["revision"] = scope.revisions(b["name"])
+        # per-revision listings (Gigabyte, some MSI) carry it only in the
+        # name. 'revision' must stay text-or-null: clients declare it a string
+        _set_revision(b)
         b["smbios"] = smbios.get(b["board_id"])
         b["pci"] = pci.get(b["board_id"])
 
@@ -193,6 +194,15 @@ DOWNLOAD_HINTS = {
 
 # Refreshes kept in changes.json's history (the landing page's dropdown).
 CHANGES_HISTORY = 10
+
+
+def _set_revision(b: dict) -> None:
+    """'revision' is the vendor's text ("1.0/1.1") or null, the type the field
+    has always had (a list here broke WdiCheck <= 0.7.0, which declares it a
+    string); 'revisions' is the same thing split into a list."""
+    revs = scope.revisions(b["name"])
+    b["revision"] = "/".join(revs) if revs else None
+    b["revisions"] = revs
 
 
 def _changes(out, water, boards, generated,
@@ -1134,7 +1144,7 @@ def _emit_by_board(conn, out, families, water, board_lag, bios_per_board,
         "SELECT board_id, vendor, name, slug, chipset, socket, product_type,"
         " support_url FROM board")}
     for b in boards.values():
-        b["revision"] = scope.revisions(b["name"])
+        _set_revision(b)
     water_by_name = {families[w["family_id"]]["name"]: w for w in water}
     from collections import defaultdict as _dd
     per: dict[int, list] = _dd(list)
@@ -1188,8 +1198,9 @@ def _emit_by_board(conn, out, families, water, board_lag, bios_per_board,
             "schema_version": SCHEMA_VERSION, "license": LICENSE,
             "generated": generated, "caveat": CAVEAT,
             "board": {k: b[k] for k in ("board_id", "vendor", "name", "slug",
-                                        "revision", "chipset", "socket",
-                                        "product_type", "support_url")},
+                                        "revision", "revisions", "chipset",
+                                        "socket", "product_type",
+                                        "support_url")},
             "bios": bios_per_board.get(bid),
             "gpu_reference": gpu_ref,
             "families": fams,

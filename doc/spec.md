@@ -125,8 +125,10 @@ vendor
 vendor_product_id    see §4 per vendor
 name                 display name
 slug                 URL path component
-revision             list of revisions a per-revision listing covers
-                     (Gigabyte "(rev. 1.0/1.1)" -> ["1.0", "1.1"]); else null
+revision             revisions a per-revision listing covers, as text
+                     (Gigabyte "(rev. 1.0/1.1)" -> "1.0/1.1"); else null.
+                     Always a string or null: clients declare it as text
+revisions            the same as a list (["1.0", "1.1"]); else null
 chipset              A620 | B650 | X870E | Z790 | ...
 socket               AM4 | AM5 | LGA1700 | LGA1851
 release_date         where available

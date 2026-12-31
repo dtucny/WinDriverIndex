@@ -95,13 +95,13 @@ install.
   `baseboard_product_contains` (MSI board code such as `MS-7D75`; a substring
   of the baseboard product — several boards can share one code). Other
   vendors' boards match by name.
-- **Tell board revisions apart** with `revision` in `boards.json` (and the
+- **Tell board revisions apart** with `revisions` in `boards.json` (and the
   by-board files): the revisions a per-revision listing covers, as the vendor
   writes them. Gigabyte's `B650 EAGLE AX (rev. 1.0/1.1)` gives
   `["1.0", "1.1"]`, `(rev. 1.x)` gives `["1.x"]` (any 1.n), MSI's `(Rev 2)`
-  gives `["2"]`. It is `null` when the name carries no revision. Compare it
-  with the SMBIOS baseboard version; listings of one model often share a
-  major number.
+  gives `["2"]`. `revision` is the same as one string (`"1.0/1.1"`). Both are
+  `null` when the name carries no revision. Compare with the SMBIOS baseboard
+  version; listings of one model often share a major number.
 - **Match graphics cards by PCI ID**, where `boards.json` has `pci`:
   `device` lists the GPU's `VVVV:DDDD` IDs (`10DE:2782` = RTX 4070 Ti; AMD
   IDs that differ only by revision carry it, `1002:744C:C8` = RX 7900 XTX),

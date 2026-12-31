@@ -22,9 +22,11 @@ published data schema is versioned separately (see `schema_version` in every
 - Community files: contributing guide, security policy, code of conduct,
   accessibility statement, issue forms and a pull request template.
 - Dependabot watches the refresh image's base, uv and rclone images.
-- `boards.json` and the by-board files fill `revision` for boards listed
-  per hardware revision (Gigabyte `(rev. 1.0/1.1)`, MSI `(Rev 2)`): the list
-  of revisions the listing covers, parsed from the name (#26).
+- `boards.json` and the by-board files fill `revision` (text, `"1.0/1.1"`)
+  and a new `revisions` list (`["1.0", "1.1"]`) for boards listed per
+  hardware revision (Gigabyte `(rev. 1.0/1.1)`, MSI `(Rev 2)`), parsed from
+  the name (#26). `revision` briefly went out as a list on 31 December 2026,
+  which WdiCheck 0.7.0 and earlier could not parse; it is text again.
 
 ### Changed
 
