@@ -125,7 +125,8 @@ vendor
 vendor_product_id    see §4 per vendor
 name                 display name
 slug                 URL path component
-revision             where the vendor treats revisions as distinct products
+revision             list of revisions a per-revision listing covers
+                     (Gigabyte "(rev. 1.0/1.1)" -> ["1.0", "1.1"]); else null
 chipset              A620 | B650 | X870E | Z790 | ...
 socket               AM4 | AM5 | LGA1700 | LGA1851
 release_date         where available

@@ -29,3 +29,14 @@ def test_form_factor_suffixes_match_but_are_stripped():
 def test_e_variant_still_kept():
     assert scope.extract_chipset("B650E EAGLE") == ("B650E", "AM5")
     assert scope.extract_chipset("X870E AORUS MASTER") == ("X870E", "AM5")
+
+
+def test_revisions():
+    assert scope.revisions("B650 EAGLE AX (rev. 1.2)") == ["1.2"]
+    assert scope.revisions("B650 EAGLE AX (rev. 1.0/1.1)") == ["1.0", "1.1"]
+    assert scope.revisions("Z890 UD WIFI6E (rev. 1.0 / 1.1)") == ["1.0", "1.1"]
+    assert scope.revisions("B550 AORUS ELITE V2 (rev. 1.2/1.3/1.4)") == ["1.2", "1.3", "1.4"]
+    assert scope.revisions("B550 X GAMING (rev. 1.x)") == ["1.x"]
+    assert scope.revisions("MAG B850M MORTAR MAX (Rev 2)") == ["2"]
+    assert scope.revisions("A620M-C R2.0") is None
+    assert scope.revisions("MPG B650I EDGE WIFI (MS-7D73)") is None

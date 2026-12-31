@@ -65,3 +65,17 @@ def extract_gpu(name: str) -> tuple[str, str] | None:
     if m.group("rx"):
         return "RX " + re.sub(r"\s+", " ", m.group("rx").upper()), "amd"
     return "Arc " + m.group("arc").upper(), "intel"
+
+
+_REVISION = re.compile(r"\(rev\.?\s*([0-9x.]+(?:\s*/\s*[0-9x.]+)*)\s*\)", re.IGNORECASE)
+
+
+def revisions(name: str) -> list[str] | None:
+    """Hardware revisions a per-revision listing covers, as the vendor writes
+    them: Gigabyte '(rev. 1.0/1.1)' -> ['1.0', '1.1'], '(rev. 1.x)' ->
+    ['1.x'] (any 1.n), MSI '(Rev 2)' -> ['2']. None when the name carries no
+    parenthesised revision (ASUS/ASRock 'R2.0' is part of the model name)."""
+    m = _REVISION.search(name or "")
+    if not m:
+        return None
+    return [r.strip().lower() for r in m.group(1).split("/")]

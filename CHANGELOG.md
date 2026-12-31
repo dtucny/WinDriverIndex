@@ -22,6 +22,9 @@ published data schema is versioned separately (see `schema_version` in every
 - Community files: contributing guide, security policy, code of conduct,
   accessibility statement, issue forms and a pull request template.
 - Dependabot watches the refresh image's base, uv and rclone images.
+- `boards.json` and the by-board files fill `revision` for boards listed
+  per hardware revision (Gigabyte `(rev. 1.0/1.1)`, MSI `(Rev 2)`): the list
+  of revisions the listing covers, parsed from the name (#26).
 
 ### Changed
 

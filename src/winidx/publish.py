@@ -19,7 +19,7 @@ import sqlite3
 import statistics
 from collections import defaultdict
 
-from . import bios, config, hwids, versions
+from . import bios, config, hwids, scope, versions
 from .families import _inf_key, hwid_support
 
 # 2.0.0: by-hwid lists every matching family and drops known_versions (now in
@@ -62,6 +62,8 @@ def run(conn: sqlite3.Connection, *, log=print) -> dict:
     smbios = _smbios(conn)
     pci = _pci(conn, boards)
     for b in boards:
+        # per-revision listings (Gigabyte, some MSI) carry it only in the name
+        b["revision"] = scope.revisions(b["name"])
         b["smbios"] = smbios.get(b["board_id"])
         b["pci"] = pci.get(b["board_id"])
 
@@ -1131,6 +1133,8 @@ def _emit_by_board(conn, out, families, water, board_lag, bios_per_board,
     boards = {r["board_id"]: dict(r) for r in conn.execute(
         "SELECT board_id, vendor, name, slug, chipset, socket, product_type,"
         " support_url FROM board")}
+    for b in boards.values():
+        b["revision"] = scope.revisions(b["name"])
     water_by_name = {families[w["family_id"]]["name"]: w for w in water}
     from collections import defaultdict as _dd
     per: dict[int, list] = _dd(list)
@@ -1184,8 +1188,8 @@ def _emit_by_board(conn, out, families, water, board_lag, bios_per_board,
             "schema_version": SCHEMA_VERSION, "license": LICENSE,
             "generated": generated, "caveat": CAVEAT,
             "board": {k: b[k] for k in ("board_id", "vendor", "name", "slug",
-                                        "chipset", "socket", "product_type",
-                                        "support_url")},
+                                        "revision", "chipset", "socket",
+                                        "product_type", "support_url")},
             "bios": bios_per_board.get(bid),
             "gpu_reference": gpu_ref,
             "families": fams,
