@@ -22,6 +22,14 @@ published data schema is versioned separately (see `schema_version` in every
 - Community files: contributing guide, security policy, code of conduct,
   accessibility statement, issue forms and a pull request template.
 - Dependabot watches the refresh image's base, uv and rclone images.
+- Intel's Ethernet Adapter Complete Driver Pack is a silicon source (#25):
+  its INFs reach `infs.json` with source `silicon`, the I225/I226 and I219
+  families get a silicon-vendor version from its Windows 11 INFs
+  (`e2fn.inf`, `e1dn.inf`), and the Intel LAN families' `download_hint`
+  points at the pack instead of Intel's Driver & Support Assistant.
+- `infs.json` rows carry `silicon_files`: for each silicon-vendor package
+  that ships the INF, the package's URL and version and the INF's path
+  inside it (`Release_31_4/PRO2500/Winx64/W11/e2fn.inf`).
 - `boards.json` and the by-board files fill `revision` (text, `"1.0/1.1"`)
   and a new `revisions` list (`["1.0", "1.1"]`) for boards listed per
   hardware revision (Gigabyte `(rev. 1.0/1.1)`, MSI `(Rev 2)`), parsed from

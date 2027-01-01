@@ -750,3 +750,29 @@ Bluetooth water from 2023-06). Water age per family is the direct test of
   `Camoufox.__enter__` fails before the browser starts. Everything else
   (tests, the other seven crawlers) passes on 3.15.2. Stay on 3.14 until
   fpgen is fixed; Dependabot ignores Python minor bumps for the image.
+
+## 2027-01-01 — Intel's Ethernet driver pack (issue #25)
+
+Intel publishes wired drivers two ways: per-OS packages ("Network Adapter
+Driver for Windows 11", download 727998, 40 MB) and the Ethernet Adapter
+Complete Driver Pack (download 15084, one 1.4 GB zip). The per-OS package
+lags the pack: on 2026-12-31 it was 31.3 with `e2fn.inf` 2.1.5.12 while the
+pack was 31.4 with 2.1.5.15, the version Windows Update already carried. So
+the pack is the source.
+
+- The pack's version (31.4) is no driver's version and must never become an
+  artefact in a LAN family, where it would top the water. Its payload is
+  recorded under "Intel LAN" in `upstream_payload` with no artefact
+  (`silicon.PAYLOAD_ONLY`; fetch takes those rows from the latest crawl).
+  Once extracted, I225/I226 and I219 get silicon artefacts at the DriverVer
+  of `W11/e2fn.inf` and `W11/e1dn.inf`, so the first refresh after a new
+  pack records the payload and the next one moves the version.
+- Layout: `Release_31_4/<line>/Winx64/<os>/`, lines PRO1000 (1 GbE: e1d,
+  e1dn, e1r), PRO2500 (I225/I226: e2f, e2fn), PROXGB/PRO40GB/PROCGB (server),
+  OS dirs W11, NDIS68 (Windows 10), WS2022, WS2025. Only 79 of its 1,050
+  files are INFs.
+- The pack is not always newest: its `e1dn.inf` was 20.0.3.28 while OEM
+  packages and Windows Update had 20.0.3.35.
+- The page gives the current release's date as "December 18, 2026" after
+  the version teaser; the table of dates below it lists past releases only.
+

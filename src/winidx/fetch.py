@@ -100,12 +100,17 @@ def _fetch_upstream(conn, client, limit, log) -> int:
     """Installers the latest silicon crawl linked (upstream_payload), for the
     release each family lists. Nothing publishes their hashes, so a stored
     row is simply skipped."""
-    from .vendors.silicon import DOWNLOAD_HEADERS
+    from .vendors.silicon import DOWNLOAD_HEADERS, PAYLOAD_ONLY
     rows = conn.execute(
         "SELECT p.family, p.version, p.url, p.sha256 FROM upstream_payload p"
         " JOIN artefact a ON a.vendor = 'silicon' AND a.vendor_artefact_id = p.family"
         " AND a.version_raw = p.version AND a.last_seen = p.last_seen"
-        " ORDER BY p.family").fetchall()
+        # packs whose version is no driver's version have no such artefact:
+        # take the rows the latest silicon crawl linked
+        " UNION SELECT p.family, p.version, p.url, p.sha256 FROM upstream_payload p"
+        f" WHERE p.family IN ({', '.join('?' * len(PAYLOAD_ONLY))})"
+        " AND p.last_seen = (SELECT MAX(last_seen) FROM artefact WHERE vendor = 'silicon')"
+        " ORDER BY 1", sorted(PAYLOAD_ONLY)).fetchall()
     n = 0
     for row in rows:
         if row["sha256"] and _held(conn, row["sha256"]):

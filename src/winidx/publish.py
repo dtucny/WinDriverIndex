@@ -187,8 +187,15 @@ DOWNLOAD_HINTS = {
                      "url": _INTEL_DL + "19351/intel-wireless-wi-fi-drivers-for-windows-10-and-windows-11.html"},
     "Killer Bluetooth": {"label": "Intel Wireless Bluetooth for Windows (Killer included)",
                          "url": _INTEL_DL + "18649/intel-wireless-bluetooth-for-windows-10-and-windows-11.html"},
-    **{name: _INTEL for name in (
-        "Intel LAN", "Intel I211 LAN", "Intel I219 LAN", "Intel I225/I226 LAN", "Intel RST")},
+    # Intel's assistant can call an adapter current while the pack is newer
+    # (#25). infs.json 'silicon_files' gives each INF's path inside the zip.
+    **{name: {"label": "Intel Ethernet Adapter Complete Driver Pack (one zip for every"
+                       " adapter; the Windows 11 drivers are under PRO1000 or"
+                       " PRO2500, Winx64, W11)",
+              "url": _INTEL_DL + "15084/intel-ethernet-adapter-complete-driver-pack.html"}
+       for name in ("Intel LAN", "Intel I211 LAN", "Intel I219 LAN",
+                    "Intel I225/I226 LAN")},
+    "Intel RST": _INTEL,
 }
 
 
@@ -1003,6 +1010,7 @@ def _fold_realtek_aliases(groups: dict) -> None:
         twin["driver_ver_aliases"].append(ver)
         for f in ("family_ids", "artefact_ids", "hwids"):
             twin[f] |= g[f]
+        twin.setdefault("silicon_files", set()).update(g.get("silicon_files", ()))
         if g["first_published"] and (not twin["first_published"]
                                      or g["first_published"] < twin["first_published"]):
             twin["first_published"] = g["first_published"]
@@ -1042,7 +1050,8 @@ def _merge_upstream_infs(conn, groups: dict) -> None:
             "class": next((s["class"] for s in siblings if s["class"]), None),
             "family_ids": set().union(*(s["family_ids"] for s in siblings)),
             "artefact_ids": set(), "hwids": set(),
-            "first_published": r["published"], "sources": set()})
+            "first_published": r["published"], "sources": set(),
+            "silicon_files": set()})
         g["sources"].add(r["source"])
         g["hwids"].update(json.loads(r["hwids"]))
         if not g["hwids"]:
@@ -1065,7 +1074,8 @@ def _infs(conn) -> list[dict]:
         arts[r["sha256"]].append(dict(r, source="vendor"))
     # silicon-vendor installers: no artefact of their own, the family by name
     for r in conn.execute(
-            "SELECT f.family_id, p.sha256, p.published AS release_date"
+            "SELECT f.family_id, p.sha256, p.published AS release_date,"
+            " p.url, p.version"
             " FROM upstream_payload p LEFT JOIN family f ON f.name = p.family"
             " WHERE p.sha256 IS NOT NULL"):
         arts[r["sha256"]].append(dict(r, artefact_id=None, source="silicon"))
@@ -1095,12 +1105,15 @@ def _infs(conn) -> list[dict]:
             "driver_ver_normalised": list(versions.parse(r["driver_ver"]).tuple or []),
             "driver_date": r["driver_date"], "class": r["class"],
             "family_ids": set(), "artefact_ids": set(), "hwids": set(),
-            "first_published": None, "sources": set()})
+            "first_published": None, "sources": set(), "silicon_files": set()})
         g["hwids"].update(cleaned[sha])
         if r["driver_date"] and (not g["driver_date"] or r["driver_date"] < g["driver_date"]):
             g["driver_date"] = r["driver_date"]
         for a in rows:
             g["sources"].add(a["source"])
+            if a["source"] == "silicon":
+                # where this INF sits in the silicon vendor's own package
+                g["silicon_files"].add((a["url"], a["version"], r["path"]))
             if a["artefact_id"] is not None:
                 g["artefact_ids"].add(a["artefact_id"])
             if a["family_id"] is not None:
@@ -1116,6 +1129,9 @@ def _infs(conn) -> list[dict]:
         g["family_ids"] = sorted(g["family_ids"])
         g["artefact_ids"] = sorted(g["artefact_ids"])
         g["hwids"] = sorted(g["hwids"])
+        g["silicon_files"] = [
+            {"package_url": u, "package_version": v, "path": path}
+            for u, v, path in sorted(g.get("silicon_files", ()))]
         out.append(g)
     return sorted(out, key=lambda g: (g["inf_name"] or "~", g["driver_ver"]))
 

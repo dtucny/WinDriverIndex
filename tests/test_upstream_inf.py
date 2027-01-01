@@ -167,3 +167,14 @@ def test_realtek_build_comes_from_the_stored_installer(tmp_path):
     assert _stored_inf_ver(conn, url, ver, "rt640x64.inf") == "10.080.50.0407"
     # a newer release on the page than the stored installer: no build to give
     assert _stored_inf_ver(conn, url, "10.80.51", "rt640x64.inf") is None
+
+
+def test_intel_lan_pack_page():
+    from winidx.vendors.silicon import parse_intel_lan
+    body = ('<span class="cmp-teaser__required-info"> Version 31.4 </span>'
+            ' <span class="cmp-teaser__required-info"> December 18, 2026 </span>'
+            '<td data-label="Version"> 31.3 </td><td data-label="Release Date"> 12/16/2026 </td>'
+            '<a href="https://downloadmirror.intel.com/935450/Release_31.4.zip">')
+    assert parse_intel_lan(body) == (
+        "31.4", "https://downloadmirror.intel.com/935450/Release_31.4.zip", "2026-12-18")
+    assert parse_intel_lan("<html>moved</html>") is None

@@ -61,8 +61,12 @@ install.
   Rows also come from upstream sources with no vendor package (`sources`:
   `vendor`, `silicon`, `wucatalog`, `amd-release-notes`). `silicon` rows are
   INFs from the installer of the release NVIDIA, AMD or Intel lists for
-  their graphics drivers, often newer than any board vendor's package. They
-  have a `driver_date` but no `artefact_ids`. AMD ships one Adrenalin
+  their graphics drivers, and from Intel's Ethernet driver pack, often newer
+  than any board vendor's package. They have a `driver_date` but no
+  `artefact_ids`. `silicon_files` says where the INF sits in the silicon
+  vendor's package: `package_url`, `package_version` and `path`
+  (`Release_31_4/PRO2500/Winx64/W11/e2fn.inf` in Intel's pack 31.4), so the
+  driver can be installed by hand from that folder. AMD ships one Adrenalin
   release as two driver branches (in 26.10.2: 32.0.32015.x for RDNA3/4,
   32.0.21045.x for RDNA2 and the Raphael iGPU), so for AMD graphics take the
   newest row binding the device rather than the family water. Windows Update updates

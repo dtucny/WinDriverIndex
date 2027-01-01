@@ -144,6 +144,7 @@ def crawl(conn: sqlite3.Connection, client, run_date: str,
     out = _crawl_pages(conn, client, run_date, pages, log)
     _amd_chipset_components(conn, client, run_date, log)
     _realtek_lan(conn, client, run_date, log)
+    _intel_lan(conn, client, run_date, log)
     return out
 
 
@@ -288,6 +289,84 @@ def _realtek_lan(conn, client, run_date, log) -> int:
                 description_text=f"Realtek NDIS {ndis[0]} — Silicon-vendor download page",
                 url=REALTEK_LAN_URL)
             log(f"  silicon: {family + ' (NDIS)':20} -> {nver} ({ndis[1] or 'no date'})")
+    conn.commit()
+    return n
+
+
+# Intel's Ethernet Adapter Complete Driver Pack: one zip (1.4 GB at 31.4)
+# with every wired driver, a directory per adapter line and OS
+# (Release_31_4/PRO2500/Winx64/W11/e2fn.inf). The pack's own version (31.4)
+# is no driver's version, so it is never an artefact: the payload is recorded
+# under PAYLOAD_ONLY_FAMILY for fetch/extract, and once its INFs are stored
+# each family below gets a silicon artefact at its Windows 11 INF's
+# DriverVer. The per-OS "Network Adapter Driver for Windows 11" package on
+# Intel's site lags the pack (31.3 / e2fn 2.1.5.12 while the pack had 31.4 /
+# 2.1.5.15, Dec 2026), so the pack is the source.
+INTEL_LAN_URL = ("https://www.intel.com/content/www/us/en/download/15084/"
+                 "intel-ethernet-adapter-complete-driver-pack.html")
+INTEL_LAN_PAYLOAD_FAMILY = "Intel LAN"
+INTEL_LAN_FAMILIES = {"Intel I225/I226 LAN": "e2fn.inf",
+                      "Intel I219 LAN": "e1dn.inf"}
+# families whose upstream_payload rows have no silicon artefact of the same
+# name and version (fetch takes the latest crawl's rows as they are)
+PAYLOAD_ONLY = {INTEL_LAN_PAYLOAD_FAMILY}
+_INTEL_LAN_ZIP = re.compile(r'(https://downloadmirror\.intel\.com/\d+/Release_(\d+(?:\.\d+)+)\.zip)')
+
+
+def parse_intel_lan(body: str) -> tuple[str, str, str | None] | None:
+    """(pack version, zip url, ISO date) from the Complete Driver Pack page."""
+    m = _INTEL_LAN_ZIP.search(body)
+    if not m:
+        return None
+    url, ver = m.group(1), m.group(2)
+    # the page tabulates every past release's date; the current one follows
+    # the 'Version NN.N' teaser as 'December 18, 2026'
+    date = None
+    v = re.search(r"Version\s+" + re.escape(ver) + r"\s*</span>", body)
+    d = re.compile(r"([A-Z][a-z]{2})[a-z]*\s+(\d{1,2}),\s*(\d{4})").search(
+        body, v.end(), v.end() + 400) if v else None
+    if d:
+        import datetime as _dt
+        try:
+            date = _dt.datetime.strptime(" ".join(d.groups()), "%b %d %Y").date().isoformat()
+        except ValueError:
+            pass
+    return ver, url, date
+
+
+def _intel_lan(conn, client, run_date, log) -> int:
+    try:
+        body = client.get(INTEL_LAN_URL, snapshot="si_intel_lan.html"
+                          ).content.decode("utf-8", "replace")
+    except Exception as exc:
+        log(f"  silicon MISS Intel LAN: fetch failed — {str(exc)[:80]}")
+        return 0
+    found = parse_intel_lan(body)
+    if not found:
+        log("  silicon MISS Intel LAN: driver pack link not found (layout changed?)")
+        return 0
+    pack, url, date = found
+    db.upsert_upstream_payload(conn, run_date, family=INTEL_LAN_PAYLOAD_FAMILY,
+                               version=pack, url=url, published=date)
+    n = 0
+    for family, inf in INTEL_LAN_FAMILIES.items():
+        fam = conn.execute("SELECT family_id FROM family WHERE name = ?",
+                           (family,)).fetchone()
+        ver = _stored_inf_ver(conn, url, pack, "/w11/" + inf)
+        if not fam or not ver:
+            if fam:
+                log(f"  silicon: {family:20} -> pack {pack} not stored yet (next fetch)")
+            continue
+        db.upsert_artefact(
+            conn, run_date, vendor=VENDOR, vendor_artefact_id=family,
+            kind="driver", family_id=fam["family_id"], source_type="upstream",
+            version_raw=ver, version_normalised=versions.parse(ver).normalised_json,
+            release_date=date, os_raw="Win11 64",
+            description_text=f"Intel Ethernet Adapter Complete Driver Pack {pack}"
+                             f" ({inf}) — Silicon-vendor download page",
+            url=INTEL_LAN_URL)
+        n += 1
+        log(f"  silicon: {family:20} -> {ver} ({date or 'no date'})")
     conn.commit()
     return n
 
