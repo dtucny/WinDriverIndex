@@ -178,3 +178,21 @@ def test_intel_lan_pack_page():
     assert parse_intel_lan(body) == (
         "31.4", "https://downloadmirror.intel.com/935450/Release_31.4.zip", "2026-12-18")
     assert parse_intel_lan("<html>moved</html>") is None
+
+
+def test_realtek_row_with_button_text_in_the_download_cell():
+    # Dec 2026 layout: the first cell holds two labelled links
+    from winidx.vendors.silicon import _realtek_row, _RTK_NETADAPTER
+    body = ('<table><tr><td class="download-cell">'
+            '<a href="/Download/ToDownload?mode=first&amp;type=direct&amp;downloadid=4342">'
+            '<div>Fast Download</div></a><a href="/Download/ToDownload?mode=second&amp;'
+            'type=direct&amp;downloadid=4342"><span>Alternative Link</span></a></td>'
+            '<td>Win11 Auto Installation Program (NetAdapterCx) - Not Support Power Saving</td>'
+            '<td>11.034.20</td><td>2026/12/23</td><td>3 MB</td></tr>'
+            '<tr><td class="download-cell">'
+            '<a href="/Download/ToDownload?mode=first&amp;type=direct&amp;downloadid=4103">'
+            '<div>Fast Download</div></a></td>'
+            '<td>Win11 Auto Installation Program (NetAdapterCx)</td>'
+            '<td>11.034.50</td><td>2026/12/23</td><td>3 MB</td></tr></table>')
+    ver, date, url = _realtek_row(body, _RTK_NETADAPTER)
+    assert (ver, date) == ("11.034.50", "2026-12-23") and url.endswith("downloadid=4103")

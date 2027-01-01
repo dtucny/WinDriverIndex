@@ -176,23 +176,23 @@ DOWNLOAD_HINTS = {
                           " and chipset (AM4 and AM5 differ)",
                  "url": _AMD_SEARCH},
     "Intel Wi-Fi": {"label": "Intel Wireless Wi-Fi Drivers for Windows",
-                    "url": _INTEL_DL + "19351/intel-wireless-wi-fi-drivers-for-windows-10-and-windows-11.html"},
+                    "url": _INTEL_DL + "19351.html"},
     "Intel Bluetooth": {"label": "Intel Wireless Bluetooth for Windows",
-                        "url": _INTEL_DL + "18649/intel-wireless-bluetooth-for-windows-10-and-windows-11.html"},
+                        "url": _INTEL_DL + "18649.html"},
     "Intel Chipset INF": {"label": "Intel Chipset INF Utility",
-                          "url": _INTEL_DL + "19347/chipset-inf-utility.html"},
-    "Intel VGA": {"label": "Intel Arc & Iris Xe Graphics driver",
-                  "url": _INTEL_DL + "785597/intel-arc-iris-xe-graphics-windows.html"},
+                          "url": _INTEL_DL + "19347.html"},
+    "Intel VGA": {"label": "Intel Arc Graphics driver (Arc, Iris Xe and Core Ultra graphics)",
+                  "url": _INTEL_DL + "785597.html"},
     "Killer Wi-Fi": {"label": "Intel Wireless Wi-Fi Drivers for Windows (Killer included)",
-                     "url": _INTEL_DL + "19351/intel-wireless-wi-fi-drivers-for-windows-10-and-windows-11.html"},
+                     "url": _INTEL_DL + "19351.html"},
     "Killer Bluetooth": {"label": "Intel Wireless Bluetooth for Windows (Killer included)",
-                         "url": _INTEL_DL + "18649/intel-wireless-bluetooth-for-windows-10-and-windows-11.html"},
+                         "url": _INTEL_DL + "18649.html"},
     # Intel's assistant can call an adapter current while the pack is newer
     # (#25). infs.json 'silicon_files' gives each INF's path inside the zip.
     **{name: {"label": "Intel Ethernet Adapter Complete Driver Pack (one zip for every"
                        " adapter; the Windows 11 drivers are under PRO1000 or"
                        " PRO2500, Winx64, W11)",
-              "url": _INTEL_DL + "15084/intel-ethernet-adapter-complete-driver-pack.html"}
+              "url": _INTEL_DL + "15084.html"}
        for name in ("Intel LAN", "Intel I211 LAN", "Intel I219 LAN",
                     "Intel I225/I226 LAN")},
     "Intel RST": _INTEL,

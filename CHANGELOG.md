@@ -48,6 +48,13 @@ published data schema is versioned separately (see `schema_version` in every
 
 ### Fixed
 
+- Realtek's LAN page gained button text in its download cell (by early
+  December 2026), which the row parser read as the title, so the Realtek LAN silicon
+  source had found nothing since. It now finds the title cell.
+- Intel renamed its graphics driver page and the old address serves it
+  without the download section, so the installer link was missed. Intel
+  pages are now addressed by download ID, which redirects to the current
+  name; the Intel `download_hint` links use the same form.
 - The refresh script and systemd unit fetch `--newest-only`; plain `fetch`
   queued every historical driver version (~2.2 TB).
 - Payloads that unpack to nothing indexable are recorded (`payload_empty`).

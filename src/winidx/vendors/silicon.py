@@ -24,6 +24,10 @@ VENDOR = "silicon"
 BROWSER_HEADERS = True   # amd.com / intel.com want full browser identity
 
 # (family name, page url, version regex — group 1 is the version)
+# Intel pages are addressed by download ID alone, which redirects to the
+# page's current name. Intel renames pages (785597 went from
+# intel-arc-iris-xe-graphics-windows to intel-arc-graphics-windows in Dec
+# 2026) and the old name then serves the page without its download section.
 PAGES: list[tuple[str, str, str]] = [
     ("AMD Chipset",
      "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am5/x670.html",
@@ -36,11 +40,10 @@ PAGES: list[tuple[str, str, str]] = [
      "ryzen-7000-series/amd-ryzen-7-7800x3d.html",
      r"Adrenalin\s+(\d+\.\d+\.\d+)"),
     ("Intel Chipset INF",
-     "https://www.intel.com/content/www/us/en/download/19347/chipset-inf-utility.html",
+     "https://www.intel.com/content/www/us/en/download/19347.html",
      r"[Vv]ersion[^0-9]{0,20}(\d+(?:\.\d+){3})"),
     ("Intel Wi-Fi",
-     "https://www.intel.com/content/www/us/en/download/19351/"
-     "intel-wireless-wi-fi-drivers-for-windows-10-and-windows-11.html",
+     "https://www.intel.com/content/www/us/en/download/19351.html",
      r"[Vv]ersion[^0-9]{0,20}(\d+(?:\.\d+){2,3})"),
     ("NVIDIA Graphics",
      "https://gfwsl.geforce.com/services_toolkit/services/com/nvidia/services/"
@@ -48,18 +51,15 @@ PAGES: list[tuple[str, str, str]] = [
      "&osID=135&languageCode=1033&dch=1&numberOfResults=1",
      r'"Version"\s*:\s*"(\d+\.\d+)"'),
     ("Intel VGA",
-     "https://www.intel.com/content/www/us/en/download/785597/"
-     "intel-arc-iris-xe-graphics-windows.html",
+     "https://www.intel.com/content/www/us/en/download/785597.html",
      r"[Vv]ersion[^0-9]{0,20}(\d+\.\d+\.\d+\.\d+)"),
     ("Intel Bluetooth",
-     "https://www.intel.com/content/www/us/en/download/18649/"
-     "intel-wireless-bluetooth-for-windows-10-and-windows-11.html",
+     "https://www.intel.com/content/www/us/en/download/18649.html",
      r"[Vv]ersion[^0-9]{0,20}(\d+(?:\.\d+){2,3})"),
     # package version is NN.YY.mdd.build; the loose shape must not match the
     # Realtek-scheme adapter drivers also on the page (1168.28.50.1224)
     ("Killer Suite",
-     "https://www.intel.com/content/www/us/en/download/19779/"
-     "intel-killer-performance-suite.html",
+     "https://www.intel.com/content/www/us/en/download/19779.html",
      r"\b(\d{2}\.\d{2}\.\d{3}\.\d{4})\b"),
 ]
 
@@ -212,8 +212,13 @@ def _realtek_row(body: str, title: re.Pattern) -> tuple[str, str | None, str | N
     """(package version, ISO date, download link) of the row titled exactly so."""
     for tr in re.findall(r"<tr.*?</tr>", body, re.S):
         cells = [c for row in _rn_rows(tr)[:1] for c in row if c]
-        if len(cells) >= 3 and title.match(cells[0]) \
-                and re.fullmatch(r"\d+\.\d+\.\d+", cells[1]):
+        # the download cell comes first and may carry button text ("Fast
+        # Download Alternative Link", seen Dec 2026): find the title cell
+        at = next((i for i, c in enumerate(cells) if title.match(c)), None)
+        if at is None:
+            continue
+        cells = cells[at:]
+        if len(cells) >= 3 and re.fullmatch(r"\d+\.\d+\.\d+", cells[1]):
             m = re.fullmatch(r"(\d{4})/(\d{2})/(\d{2})", cells[2])
             dl = re.search(r"downloadid=(\d+)", tr)
             return (cells[1], f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else None,
@@ -302,8 +307,7 @@ def _realtek_lan(conn, client, run_date, log) -> int:
 # DriverVer. The per-OS "Network Adapter Driver for Windows 11" package on
 # Intel's site lags the pack (31.3 / e2fn 2.1.5.12 while the pack had 31.4 /
 # 2.1.5.15, Dec 2026), so the pack is the source.
-INTEL_LAN_URL = ("https://www.intel.com/content/www/us/en/download/15084/"
-                 "intel-ethernet-adapter-complete-driver-pack.html")
+INTEL_LAN_URL = ("https://www.intel.com/content/www/us/en/download/15084.html")
 INTEL_LAN_PAYLOAD_FAMILY = "Intel LAN"
 INTEL_LAN_FAMILIES = {"Intel I225/I226 LAN": "e2fn.inf",
                       "Intel I219 LAN": "e1dn.inf"}
